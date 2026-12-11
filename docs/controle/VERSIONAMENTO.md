@@ -2,6 +2,11 @@
 
 # Histórico de documentos — Dio.Bootcamp.BancoPan.DesafioDesignPatterns
 
+## Validação do retorno do ViaCEP · 11/12/2026
+
+- O serviço valida CEP, cidade e UF antes de gravar um endereço recém-consultado e associá-lo ao cliente.
+- Os cenários DP-17 e DP-18 registram os retornos rejeitados e a persistência do endereço válido. A verificação usa JUnit e Mockito.
+
 Versão **1.0.0** · 11/11/2026 · código `ed0bf2c7f1ec2ecc9abd3d8340aee88cdcb8359f`.
 
 | Artefato | ID | Versão |

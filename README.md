@@ -20,6 +20,8 @@ cd lab-padroes-projeto-spring
 
 O cadastro `POST /clientes` é criação, não atualização: qualquer `id` enviado pelo cliente é ignorado antes da persistência. O `PUT /clientes/{id}` responde com o registro **relido da persistência**, contendo o CEP normalizado e o ID realmente gravado, e não devolve simplesmente o JSON recebido. Esses dois casos são testados com Mockito e MockMvc sem consulta ao ViaCEP real.
 
+Quando precisa consultar o ViaCEP, o serviço só grava o endereço com o mesmo CEP solicitado, cidade e UF preenchidas. Uma resposta incompleta ou incompatível retorna HTTP 422. Logradouro e bairro podem vir vazios.
+
 ## Mapa do projeto
 
 - [Requisitos](docs/REQUISITOS.md)
