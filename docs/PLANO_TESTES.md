@@ -42,5 +42,7 @@ O workflow `testes-clientes.yml` usa JDK 17 e Maven. `ClienteServiceImplTest` us
 | DP-14 | Nome com 1–2 caracteres | HTTP 400; zero efeitos externos |
 | DP-15 | Nome com 101 caracteres | HTTP 400; zero efeitos externos |
 | DP-16 | Nome com exatamente 100 caracteres, espaços externos | Salvo após trim; ViaCEP usa o endereço do cache |
+| DP-17 | ViaCEP retorna cidade ou UF vazia ou CEP com hífen fora do lugar | HTTP 422. Nenhum endereço ou cliente é salvo. |
+| DP-18 | ViaCEP retorna CEP válido, cidade e UF, com bairro ou logradouro vazio | O endereço é salvo com CEP normalizado. |
 
 Os testes estão em ClienteServiceImplTest, com Mockito e JUnit. Não executam ViaCEP real nem demonstram autenticação de usuários.

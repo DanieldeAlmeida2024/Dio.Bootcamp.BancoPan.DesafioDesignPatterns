@@ -42,6 +42,8 @@ class ClienteServiceImplTest {
         Cliente novo = cliente("  Ana  ", "01001-000");
         Endereco resposta = new Endereco();
         resposta.setCep("01001-000");
+        resposta.setLocalidade("São Paulo");
+        resposta.setUf("SP");
         when(enderecoRepository.findById("01001000")).thenReturn(Optional.empty());
         when(viaCepService.consultarCep("01001000")).thenReturn(resposta);
         when(enderecoRepository.save(any(Endereco.class)))
@@ -51,8 +53,32 @@ class ClienteServiceImplTest {
 
         assertEquals("Ana", novo.getNome());
         assertEquals("01001000", novo.getEndereco().getCep());
+        assertEquals("São Paulo", novo.getEndereco().getLocalidade());
         verify(clienteRepository).save(same(novo));
         verify(viaCepService).consultarCep("01001000");
+    }
+
+    @Test
+    void inserirRecusaRespostasIncompletasDoViaCepAntesDeSalvar() {
+        Endereco semCidade = cliente("Ana", "01001-000").getEndereco();
+        semCidade.setUf("SP");
+        Endereco semUf = cliente("Ana", "01001-000").getEndereco();
+        semUf.setLocalidade("São Paulo");
+        semUf.setUf(" ");
+        Endereco cepComHifenForaDoLugar = cliente("Ana", "0-1001000").getEndereco();
+        cepComHifenForaDoLugar.setLocalidade("São Paulo");
+        cepComHifenForaDoLugar.setUf("SP");
+        when(enderecoRepository.findById("01001000")).thenReturn(Optional.empty());
+        when(viaCepService.consultarCep("01001000"))
+                .thenReturn(semCidade, semUf, cepComHifenForaDoLugar);
+
+        for (int i = 0; i < 3; i++) {
+            ResponseStatusException erro = assertThrows(ResponseStatusException.class,
+                    () -> service.inserir(cliente("Ana", "01001-000")));
+            assertEquals(HttpStatus.UNPROCESSABLE_ENTITY, erro.getStatusCode());
+        }
+        verify(enderecoRepository, never()).save(any());
+        verifyNoInteractions(clienteRepository);
     }
 
     @Test

@@ -1,6 +1,6 @@
 package com.digitalinnovation.gof.service.impl;
 
-import java.util.Objects;
+import java.util.regex.Pattern;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -22,6 +22,8 @@ import com.digitalinnovation.gof.service.ViaCepService;
 @Service
 @Transactional
 public class ClienteServiceImpl implements ClienteService {
+
+    private static final Pattern FORMATO_CEP = Pattern.compile("[0-9]{5}-?[0-9]{3}");
 
     @Autowired
     private ClienteRepository clienteRepository;
@@ -96,8 +98,10 @@ public class ClienteServiceImpl implements ClienteService {
                 throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
                         "Falha ao consultar o ViaCEP", erro);
             }
-            if (consultado == null || consultado.getCep() == null ||
-                !cep.equals(consultado.getCep().replace("-", ""))) {
+            if (consultado == null || !cepValido(consultado.getCep()) ||
+                !cep.equals(consultado.getCep().replace("-", "")) ||
+                consultado.getLocalidade() == null || consultado.getLocalidade().isBlank() ||
+                consultado.getUf() == null || consultado.getUf().isBlank()) {
                 throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
                         "CEP não encontrado ou resposta inválida do ViaCEP");
             }
@@ -123,10 +127,14 @@ public class ClienteServiceImpl implements ClienteService {
     }
 
     private String normalizarCep(String cep) {
-        if (cep == null || !cep.matches("\\d{5}-?\\d{3}")) {
+        if (!cepValido(cep)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "CEP deve conter 8 dígitos");
         }
         return cep.replace("-", "");
+    }
+
+    private static boolean cepValido(String cep) {
+        return cep != null && FORMATO_CEP.matcher(cep).matches();
     }
 }
