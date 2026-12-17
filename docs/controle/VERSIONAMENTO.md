@@ -2,6 +2,10 @@
 
 # Histórico de documentos — Dio.Bootcamp.BancoPan.DesafioDesignPatterns
 
+## Runtime das ações do CI · 17/12/2026
+
+Checkout 7.0.1 e setup-java 6.3.0 executam em Node.js 24. O job usa Temurin 17, restaura o cache Maven pelo POM do módulo e mantém as anotações do compilador.
+
 ## Validação do retorno do ViaCEP · 11/12/2026
 
 - O serviço valida CEP, cidade e UF antes de gravar um endereço recém-consultado e associá-lo ao cliente.
